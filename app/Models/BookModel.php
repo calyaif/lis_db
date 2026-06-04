@@ -12,6 +12,7 @@ class BookModel extends Model
     protected $useSoftDeletes   = true;//deleted_at
     protected $allowedFields    = ['code_book', 'isbn_book', 'title_book', 'author_book', 'publisher_book', 'published_year', 'description_book', 'stock', 'deleted_at'];
     protected $deletedField     = 'deleted_at';
+    protected $returnType = 'array';
     // Dates
     protected $useTimestamps = true;
 }

@@ -17,9 +17,9 @@
             <a href="<?= base_url('book/trash') ?>" class="btn btn-warning btn-sm">
                 <i class="fas fa-trash"></i> Tong Sampah
             </a>
-            <a href="<?= base_url('create/book') ?>" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> Tambah Buku
-            </a>
+          <button type="button" class="btn btn-primary btn-sm btn-tambah">
+    <i class="fas fa-plus"></i> Tambah Buku
+</button>
         </div>
     </div>
 
@@ -33,63 +33,92 @@
             </div>
         <?php endif; ?>
 
-        <table class="table table-bordered table-striped">
-            <thead>
-                <tr>
-                    <th width="50">No.</th>
-                    <th>Kode Buku</th>
-                    <th>ISBN</th>
-                    <th>Judul Buku</th>
-                    <th>Penulis</th>
-                    <th>Penerbit</th>
-                    <th>Tahun</th>
-                    <th>Keterangan</th>
-                    <th>Stok</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-    <?php if (!empty($books) && is_array($books)) : ?>
-        <?php $no = 1; ?>
-        <?php foreach ($books as $book) : ?>
-            <tr>
-                <td><?= $no++; ?></td>
-                <td><?= esc($book['code_book']) ?></td>
-                <td><?= esc($book['isbn_book']) ?></td>
-                <td><?= esc($book['title_book']) ?></td>
-                <td><?= esc($book['author_book']) ?></td>
-                <td><?= esc($book['publisher_book']) ?></td>
-                <td><?= esc($book['published_year']) ?></td>
-                <td><?= esc($book['description_book']) ?></td>
-                <td>
-                    <?= isset($book['stock']) ? esc($book['stock']) : '-' ?>
-                </td>
-                <td>
-                    <a href="<?= base_url('edit/book/' . $book['id_book']) ?>" class="btn btn-info btn-sm">Edit</a>
-                    
-                    <a href="<?= base_url('delete/book/' . $book['id_book']) ?>" 
-                       class="btn btn-danger btn-sm" 
-                       onclick="return confirm('Apakah Anda yakin ingin menghapus buku ini?')">Hapus</a>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-    <?php else : ?>
-        <tr>
-            <td colspan="7" class="text-center">Tidak ada data buku ditemukan.</td>
-        </tr>
-    <?php endif; ?>
-</tbody>
-<?php if (session()->getFlashdata('success')) : ?>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <?= session()->getFlashdata('success'); ?>
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
+      <div class="view-data">
     </div>
-<?php endif; ?>
-<table class="table table-bordered table-striped">  
-    <thead>
-        </table>
-    </div>
+
+<div class="view-modal" style="display: none;"></div>
 </div>
-<?= $this->endsection() ?>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // Fungsi untuk memanggil tabel
+    function dataBuku() {
+        $.ajax({
+            url: "<?= base_url('book/loadTable') ?>",
+            dataType: "html",
+            success: function(response) {
+                $('.view-data').html(response);
+            },
+            error: function(xhr, ajaxOptions, thrownError) {
+                alert(xhr.status + "\n" + xhr.responseText + "\n" + thrownError);
+            }
+        });
+    }
+
+    // JALANKAN SEMUA PERINTAH SAAT HALAMAN DIBUKA
+    $(document).ready(function() {
+        // 1. Panggil tabel pertama kali
+        dataBuku();
+
+        // 2. Tangkap klik pada tombol hapus
+        $(document).on('click', '.btn-delete', function(e) {
+            e.preventDefault();
+            let id = $(this).data('id');
+
+            if (confirm('Apakah Anda yakin ingin menghapus buku ini?')) {
+                $.ajax({
+                    type: "post",
+                    url: "<?= base_url('book/deleteAjax') ?>",
+                    data: {
+                        id_book: id
+                    },
+                    dataType: "json",
+                    success: function(response) {
+                        if (response.sukses) {
+                            alert(response.sukses); 
+                            dataBuku(); // Refresh tabel otomatis
+                        }
+                    },
+                    error: function(xhr, ajaxOptions, thrownError) {
+                        alert(xhr.status + "\n" + xhr.responseText + "\n" + thrownError);
+                    }
+                });
+            }
+        });
+    });
+    // Menangkap klik tombol Tambah Buku
+        $('.btn-tambah').click(function(e) {
+            e.preventDefault();
+            $.ajax({
+                url: "<?= base_url('book/formCreate') ?>",
+                dataType: "html",
+                success: function(response) {
+                    $('.view-modal').html(response).show();
+                    $('#modal-tambah').modal('show'); // Menampilkan pop-up modal
+                },
+                error: function(xhr, ajaxOptions, thrownError) {
+                    alert(xhr.status + "\n" + xhr.responseText + "\n" + thrownError);
+                }
+            });
+        });
+        // Menangkap klik tombol Edit
+        $(document).on('click', '.btn-edit', function(e) {
+            e.preventDefault();
+            let id = $(this).data('id');
+
+            $.ajax({
+                type: "post",
+                url: "<?= base_url('book/formEdit') ?>",
+                data: { id_book: id },
+                dataType: "html",
+                success: function(response) {
+                    $('.view-modal').html(response).show();
+                    $('#modal-edit').modal('show');
+                },
+                error: function(xhr, ajaxOptions, thrownError) {
+                    alert(xhr.status + "\n" + xhr.responseText + "\n" + thrownError);
+                }
+            });
+        });
+</script>
+<?= $this->endSection() ?>
